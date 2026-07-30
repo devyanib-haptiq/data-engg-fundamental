@@ -1,0 +1,10 @@
+file_name,time_complexity,space_complexity,flagged_for_optimization,detected_patterns,suggested_optimization
+correlated_subquery.sql,O(n^2),O(n),Y,correlated subquery (nesting depth 1),Rewrite the correlated subquery as a window function (e.g. COUNT/ROW_NUMBER OVER PARTITION BY) or a pre-aggregated join so it runs once per group instead of once per row.
+cross_join_example.sql,O(n^2),O(n^2),Y,cross join,"Add an explicit join predicate or restructure to avoid the cartesian product; if intentional, pre-aggregate one side first to shrink cardinality."
+group_by_aggregation.sql,O(n log n),O(n),N,group by; order by,
+multi_join_chain.sql,O(n^2),O(n),Y,5 join(s),"Confirm every join key is indexed, push filters down before joining, and consider materializing an intermediate model to cut join fan-out."
+nested_correlated_subquery.sql,O(n^3),O(n),Y,correlated subquery (nesting depth 2),"Nested correlated subqueries compound cost per row; flatten into staged CTEs with window functions or aggregated joins, each materialized once."
+select_star_wide.sql,O(n),O(1),N,select * (no limit),Project only the columns downstream consumers need instead of SELECT *.
+simple_select.sql,O(n),O(1),N,none,
+single_join.sql,O(n),O(n),N,1 join(s),
+window_function.sql,O(n log n),O(n),N,order by; window function,
