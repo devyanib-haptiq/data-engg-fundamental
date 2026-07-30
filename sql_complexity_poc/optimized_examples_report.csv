@@ -1,0 +1,5 @@
+file_name,time_complexity,space_complexity,flagged_for_optimization,detected_patterns,suggested_optimization
+correlated_subquery_optimized.sql,O(n log n),O(n),N,order by; window function,
+cross_join_example_optimized.sql,O(n^2),O(n^2),Y,cross join,"Add an explicit join predicate or restructure to avoid the cartesian product; if intentional, pre-aggregate one side first to shrink cardinality."
+multi_join_chain_optimized.sql,O(n),O(n),N,2 join(s),
+nested_correlated_subquery_optimized.sql,O(n log n),O(n),N,1 join(s); group by; order by; window function,
