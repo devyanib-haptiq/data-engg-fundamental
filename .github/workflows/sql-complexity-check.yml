@@ -1,0 +1,53 @@
+name: SQL Complexity Check
+
+on:
+  pull_request:
+    paths:
+      - "sql_complexity_poc/models/**.sql"
+      - "sql_complexity_poc/analyzer.py"
+  push:
+    branches: [main]
+    paths:
+      - "sql_complexity_poc/models/**.sql"
+      - "sql_complexity_poc/analyzer.py"
+  workflow_dispatch: {}
+
+jobs:
+  complexity-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Analyze model complexity
+        working-directory: sql_complexity_poc
+        # Warning-only: this step never fails the build. It scores every
+        # model in models/ and prints ::warning:: annotations (picked up by
+        # GitHub as PR/job annotations) for anything O(n^2) or worse. Add
+        # --strict here later if this should become a hard merge gate.
+        run: python analyzer.py --output complexity_report.csv
+
+      - name: Publish job summary
+        if: always()
+        working-directory: sql_complexity_poc
+        shell: bash
+        run: |
+          {
+            echo "## SQL model complexity report"
+            echo
+            echo "| file | time | space | flagged | patterns |"
+            echo "|---|---|---|---|---|"
+            tail -n +2 complexity_report.csv | while IFS=, read -r file time space flagged patterns rest; do
+              echo "| $file | $time | $space | $flagged | $patterns |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload complexity report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sql-complexity-report
+          path: sql_complexity_poc/complexity_report.csv
